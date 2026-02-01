@@ -1,0 +1,553 @@
+{% extends "base.html" %}
+
+{% block title %}{{ track.track_name }} Listen - {{ track.track_artist }}{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+    /* Existing dark mode variables */
+    --spotify-black: #121212;
+    --spotify-dark-gray: #181818;
+    --spotify-gray: #282828;
+    --spotify-light-gray: #b3b3b3;
+    --spotify-green: #EF88BE;
+    --spotify-green-hover: #EF88BE;
+    --spotify-white: #ffffff;
+
+    /* Light theme variables */
+    --bg-body-light: #ffffff;
+    --text-primary-light: #121212;
+    --bg-card-light: #f8f9fa;
+    --text-muted-light: #6c757d;
+    --bg-secondary-light: #e9ecef;
+    --border-light: rgba(0, 0, 0, 0.1);
+    }
+
+    /* Spotify-inspired styles */
+    .spotify-container {
+        background-color: var(--spotify-black);
+        color: var(--spotify-white);
+        padding: 2rem 1rem;
+        border-radius: 8px;
+    }
+
+    /* Light mode container */
+    [data-theme="light"] .spotify-container {
+        background-color: var(--bg-body-light);
+        color: var(--text-primary-light);
+    }
+
+    .spotify-card {
+        background-color: var(--spotify-dark-gray);
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        overflow: hidden;
+        transition: background-color 0.3s ease;
+    }
+
+    /* Light mode card */
+    [data-theme="light"] .spotify-card {
+        background-color: var(--bg-card-light);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .spotify-card:hover {
+        background-color: var(--spotify-gray);
+    }
+
+    /* Light mode card hover */
+    [data-theme="light"] .spotify-card:hover {
+        background-color: var(--bg-secondary-light);
+    }
+
+    .spotify-header {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .track-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--spotify-white);
+    }
+
+    /* Light mode track title */
+    [data-theme="light"] .track-title {
+        color: var(--text-primary-light);
+    }
+
+    .artist-name {
+        color: var(--spotify-light-gray);
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Light mode artist name */
+    [data-theme="light"] .artist-name {
+        color: var(--text-muted-light);
+    }
+
+    .spotify-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        background-color: rgba(255,255,255,0.1);
+        border-radius: 16px;
+        font-size: 0.8rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+        color: var(--spotify-white);
+    }
+
+    /* Light mode badge */
+    [data-theme="light"] .spotify-badge {
+        background-color: rgba(0,0,0,0.1);
+        color: var(--text-primary-light);
+    }
+
+    .spotify-body {
+        padding: 0 1.5rem 1.5rem;
+    }
+
+    .spotify-info-list {
+        background-color: var(--spotify-gray);
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Light mode info list */
+    [data-theme="light"] .spotify-info-list {
+        background-color: var(--bg-secondary-light);
+    }
+
+    .spotify-info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* Light mode info item */
+    [data-theme="light"] .spotify-info-item {
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .spotify-info-item:last-child {
+        border-bottom: none;
+    }
+
+    .spotify-info-label {
+        color: var(--spotify-light-gray);
+        display: flex;
+        align-items: center;
+    }
+
+    /* Light mode info label */
+    [data-theme="light"] .spotify-info-label {
+        color: var(--text-muted-light);
+    }
+
+    .spotify-info-label i {
+        margin-right: 0.5rem;
+        color: var(--spotify-light-gray);
+    }
+
+    /* Light mode info label icon */
+    [data-theme="light"] .spotify-info-label i {
+        color: var(--text-muted-light);
+    }
+
+    .spotify-info-value {
+        font-weight: 500;
+        color: var(--spotify-white);
+    }
+
+    /* Light mode info value */
+    [data-theme="light"] .spotify-info-value {
+        color: var(--text-primary-light);
+    }
+
+    .spotify-btn {
+        background-color: transparent;
+        color: var(--spotify-white);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 500px;
+        padding: 0.7rem 2rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+        margin-bottom: 1rem;
+        width: 100%;
+    }
+
+    /* Light mode button */
+    [data-theme="light"] .spotify-btn {
+        color: var(--text-primary-light);
+        border: 1px solid rgba(0,0,0,0.2);
+    }
+
+    .spotify-btn:hover {
+        border-color: var(--spotify-white);
+        transform: scale(1.04);
+    }
+
+    /* Light mode button hover */
+    [data-theme="light"] .spotify-btn:hover {
+        border-color: var(--text-primary-light);
+    }
+
+    .spotify-btn-primary {
+        background-color: var(--spotify-green);
+        border: none;
+        color: var(--spotify-black);
+    }
+
+    /* Light mode primary button */
+    [data-theme="light"] .spotify-btn-primary {
+        background-color: var(--spotify-green);
+        color: var(--spotify-black);
+    }
+
+    .spotify-btn-primary:hover {
+        background-color: var(--spotify-green-hover);
+    }
+
+    .spotify-video-container {
+        position: relative;
+        margin-bottom: 2rem;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .no-video-alert {
+        background-color: rgba(255,255,255,0.1);
+        padding: 2rem;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--spotify-light-gray);
+    }
+
+    /* Light mode no video alert */
+    [data-theme="light"] .no-video-alert {
+        background-color: rgba(0,0,0,0.1);
+        color: var(--text-muted-light);
+    }
+
+    /* Enhanced Cover Art Container Styles */
+    .cover-art-container {
+        background-color: rgba(18,18,18,0.7);
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        border: 1px solid rgba(255,255,255,0.1);
+        position: relative;
+        overflow: hidden;
+        padding-bottom: 1.5rem;
+    }
+
+    /* Light mode cover art container */
+    [data-theme="light"] .cover-art-container {
+        background-color: rgba(255,255,255,0.9);
+        border: 1px solid var(--border-light);
+    }
+
+    .cover-art-image-container {
+        width: 100%;
+        height: 400px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .cover-art-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .cover-art-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 50%;
+        background: linear-gradient(0deg, rgba(18,18,18,1) 0%, rgba(18,18,18,0) 100%);
+        z-index: 1;
+    }
+
+    /* Light mode cover art overlay */
+    [data-theme="light"] .cover-art-overlay {
+        background: linear-gradient(0deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%);
+    }
+
+    .cover-art-container:hover .cover-art-image {
+        transform: scale(1.05);
+    }
+
+    .song-info-container {
+        width: 100%;
+        padding: 0 1.5rem;
+        z-index: 2;
+        position: relative;
+    }
+
+    .song-info-container h4 {
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        font-size: 1.6rem;
+        color: var(--spotify-white);
+    }
+
+    /* Light mode song info h4 */
+    [data-theme="light"] .song-info-container h4 {
+        color: var(--text-primary-light);
+    }
+
+    .song-info-container p {
+        color: var(--spotify-light-gray);
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Light mode song info p */
+    [data-theme="light"] .song-info-container p {
+        color: var(--text-muted-light);
+    }
+
+    .spotify-btn-youtube-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 1rem;
+    }
+
+    .spotify-btn-youtube {
+        background-color: var(--spotify-green);
+        color: var(--spotify-black);
+        border: none;
+        padding: 0.8rem 2.5rem;
+        width: auto;
+        font-size: 1rem;
+        border-radius: 500px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(239,136,190,0.3);
+    }
+
+    /* Light mode YouTube button */
+    [data-theme="light"] .spotify-btn-youtube {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .spotify-btn-youtube i {
+        font-size: 1.1rem;
+    }
+
+    .spotify-btn-youtube:hover {
+        background-color: var(--spotify-green-hover);
+        transform: scale(1.05);
+        box-shadow: 0 6px 16px rgba(239,136,190,0.4);
+    }
+
+    /* Light mode YouTube button hover */
+    [data-theme="light"] .spotify-btn-youtube:hover {
+        box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    }
+
+    .song-badge-container {
+        margin-bottom: 1rem;
+    }
+
+    .song-badge {
+        display: inline-block;
+        background-color: rgba(255,255,255,0.1);
+        color: var(--spotify-white);
+        padding: 0.3rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        margin-right: 0.5rem;
+    }
+
+    /* Light mode song badge */
+    [data-theme="light"] .song-badge {
+        background-color: rgba(0,0,0,0.1);
+        color: var(--text-primary-light);
+    }
+
+    .music-wave {
+        display: flex;
+        justify-content: space-between;
+        width: 24px;
+        height: 20px;
+        margin-right: 12px;
+    }
+
+    .music-wave .bar {
+        width: 3px;
+        border-radius: 3px;
+        background: var(--spotify-black);
+        animation: wave 1.5s infinite ease-in-out;
+    }
+
+    /* Light mode music wave bar */
+    [data-theme="light"] .music-wave .bar {
+        background: var(--text-primary-light);
+    }
+
+    .music-wave .bar:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .music-wave .bar:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes wave {
+        0%, 100% {
+            height: 5px;
+        }
+        50% {
+            height: 15px;
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .cover-art-image-container {
+            height: 250px;
+        }
+
+        .song-info-container h4 {
+            font-size: 1.4rem;
+        }
+
+        .song-info-container p {
+            font-size: 1rem;
+        }
+}
+</style>
+
+<div class="spotify-container">
+    <div class="spotify-card">
+        <div class="spotify-header">
+            <h2 class="track-title">
+                <i class="fas fa-headphones me-2"></i>
+                {{ track.track_name }}
+            </h2>
+            <h3 class="artist-name">{{ track.track_artist }}</h3>
+            <div>
+                <span class="spotify-badge">{{ track.playlist_genre|capitalize }}</span>
+                {% if track.playlist_subgenre %}
+                <span class="spotify-badge">{{ track.playlist_subgenre|capitalize }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="spotify-body">
+            <div class="spotify-video-container">
+                {% if video_id %}
+                <div class="cover-art-container">
+                    <div class="cover-art-image-container">
+                        {% if thumbnail_url %}
+                        <img src="{{ thumbnail_url }}" alt="{{ track.track_name }} Cover Art" class="cover-art-image">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/default-album.jpg') }}" alt="Default Album Cover" class="cover-art-image">
+                        {% endif %}
+                        <div class="cover-art-overlay"></div>
+                    </div>
+
+                    <div class="song-info-container">
+                        <div class="song-badge-container">
+                            <span class="song-badge"><i class="fas fa-music me-1"></i> {{ track.playlist_genre | capitalize }}</span>
+                            <span class="song-badge"><i class="fas fa-clock me-1"></i> {{ track.duration_min|round(2) }} dk</span>
+                        </div>
+
+                        <h4>{{ track.track_name }}</h4>
+                        <p>{{ track.track_artist }}</p>
+
+                        <div class="spotify-btn-youtube-container">
+                            <a href="https://www.youtube.com/watch?v={{ video_id }}" target="_blank" class="spotify-btn spotify-btn-youtube">
+                                <div class="music-wave">
+                                    <div class="bar"></div>
+                                    <div class="bar"></div>
+                                    <div class="bar"></div>
+                                </div>
+                                YouTube'da Dinle
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="no-video-alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Bu şarkı için YouTube videosu bulunamadı.
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="spotify-info-list">
+                        <div class="spotify-info-item">
+                            <div class="spotify-info-label"><i class="fas fa-music"></i> Type</div>
+                            <div class="spotify-info-value">{{ track.playlist_genre|capitalize }}</div>
+                        </div>
+                        <div class="spotify-info-item">
+                            <div class="spotify-info-label"><i class="fas fa-clock"></i> Duration</div>
+                            <div class="spotify-info-value">{{ track.duration_min|round(2) }} dk</div>
+                        </div>
+                        <div class="spotify-info-item">
+                            <div class="spotify-info-label"><i class="fas fa-chart-line"></i> Popularity</div>
+                            <div class="spotify-info-value">{{ track.track_popularity }}/100</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="spotify-info-list">
+                        <div class="spotify-info-item">
+                            <div class="spotify-info-label"><i class="fas fa-compact-disc"></i> Tempo</div>
+                            <div class="spotify-info-value">{{ track.tempo|round(1) }} BPM</div>
+                        </div>
+                        <div class="spotify-info-item">
+                            <div class="spotify-info-label"><i class="fas fa-guitar"></i> Ton</div>
+                            <div class="spotify-info-value">{{ ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][track.key] }}</div>
+                        </div>
+                        <div class="spotify-info-item">
+                            <div class="spotify-info-label"><i class="fas fa-smile"></i> Emotional Value</div>
+                            <div class="spotify-info-value">{{ track.valence|round(2) }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <a href="{{ url_for('track_detail', track_id=track.id) }}" class="spotify-btn">
+                        <i class="fas fa-info-circle me-2"></i>Back to Song Details
+                    </a>
+                </div>
+                {% if current_user.is_authenticated %}
+                <div class="col-md-6">
+                    <a href="{{ url_for('rate_track', track_id=track.id) }}" class="spotify-btn spotify-btn-primary">
+                        <i class="fas fa-star me-2"></i>Rate the song
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

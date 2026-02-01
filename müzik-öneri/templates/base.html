@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MusicHub{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <link rel="icon" type="image/jpeg" href="{{ url_for('static', filename='music.jpeg') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
+        }
+
+        :root {
+            --primary-color: #EF88BE;
+            --primary-hover: #EF88BE;
+            --bg-primary: #121212;
+            --bg-secondary: #181818;
+            --bg-tertiary: #282828;
+            --bg-quaternary: #383838;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B3B3B3;
+            --border-color: #282828;
+        }
+
+        [data-theme="light"] {
+            --primary-color: #EF88BE;
+            --primary-hover: #d875a8;
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8F9FA;
+            --bg-tertiary: #E9ECEF;
+            --bg-quaternary: #DEE2E6;
+            --text-primary: #212529;
+            --text-secondary: #6C757D;
+            --border-color: #DEE2E6;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .navbar {
+            background-color: var(--bg-secondary) !important;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 24px;
+            color: var(--text-primary);
+        }
+
+        .navbar-brand i {
+            color: var(--primary-color);
+        }
+
+        .nav-link {
+            font-weight: 600;
+            color: var(--text-secondary) !important;
+            transition: color 0.2s ease;
+            padding: 8px 16px !important;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary) !important;
+        }
+
+        .nav-link.active {
+            position: relative;
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 16px;
+            right: 16px;
+            height: 2px;
+            background-color: var(--primary-color);
+        }
+
+        [data-theme="light"] .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(0, 0, 0, 0.55)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        .theme-switcher {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 20px;
+            padding: 6px 12px;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .theme-switcher:hover {
+            background-color: var(--bg-tertiary);
+            border-color: var(--primary-color);
+        }
+
+        .search-form .input-group {
+            background-color: var(--bg-tertiary);
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative !important;
+        }
+
+        .search-form input {
+            background-color: transparent;
+            border: none;
+            color: var(--text-primary);
+            padding-left: 20px;
+        }
+
+        .search-form input:focus {
+            box-shadow: none;
+            background-color: var(--bg-quaternary);
+            color: var(--text-primary);
+        }
+
+        .search-form input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .search-form button {
+            background-color: transparent;
+            border: none;
+            color: var(--text-secondary);
+        }
+
+        .search-form button:hover {
+            background-color: transparent;
+            color: var(--text-primary);
+        }
+
+        .search-results {
+            position: absolute !important;
+            top: 100% !important;
+            left: 0 !important;
+            width: 100% !important;
+            z-index: 10000 !important;
+            background-color: var(--bg-secondary) !important;
+            color: var(--text-primary) !important;
+            border: 1px solid var(--primary-color) !important;
+            border-radius: 0 0 8px 8px !important;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3) !important;
+            max-height: 300px !important;
+            overflow-y: auto !important;
+            display: none;
+        }
+
+        .search-result-item {
+            padding: 10px 15px !important;
+            border-bottom: 1px solid var(--border-color) !important;
+            cursor: pointer !important;
+            color: var(--text-primary) !important;
+            transition: background-color 0.2s ease !important;
+        }
+
+        .search-result-item:hover {
+            background-color: var(--bg-quaternary) !important;
+        }
+
+        .search-result-item.error {
+            padding: 10px 15px !important;
+            color: #ff5c5c !important;
+        }
+
+        .search-result-item.no-result {
+            padding: 10px 15px !important;
+            border-bottom: 1px solid var(--border-color) !important;
+            color: var(--text-secondary) !important;
+        }
+
+        .dropdown-menu {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: 8px 0;
+        }
+
+        .dropdown-item {
+            color: var(--text-primary);
+            padding: 8px 20px;
+            transition: background-color 0.2s ease;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--bg-quaternary);
+            color: var(--text-primary);
+        }
+
+        .dropdown-divider {
+            border-top: 1px solid var(--border-color);
+            margin: 4px 0;
+        }
+
+        .alert {
+            border-radius: 8px;
+            padding: 12px 20px;
+        }
+
+        main.container {
+            flex: 1;
+            padding: 30px 15px;
+            margin-left: 1.5px;
+            margin-right: 1.5px;
+            background-color: var(--bg-primary) !important;
+        }
+
+        .content-area, .main-content {
+            background-color: var(--bg-primary) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .card {
+            background-color: var(--bg-secondary) !important;
+            border: none;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+            color: var(--text-primary) !important;
+        }
+
+        .card:hover {
+            background-color: var(--bg-tertiary) !important;
+        }
+
+        .sidebar, .sidebar-nav, .nav-sidebar {
+            background-color: var(--bg-secondary) !important;
+            color: var(--text-primary) !important;
+        }
+
+        .sidebar .nav-link, .sidebar-nav .nav-link {
+            color: var(--text-secondary) !important;
+        }
+
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: var(--text-primary) !important;
+            background-color: var(--bg-tertiary) !important;
+        }
+
+        .container, .container-fluid {
+            background-color: transparent !important;
+        }
+
+        .row, .col, [class*="col-"] {
+            background-color: transparent !important;
+        }
+
+        .card-title {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-text {
+            color: var(--text-secondary);
+        }
+
+        .btn-spotify {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            border-radius: 25px;
+            padding: 8px 32px;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-spotify:hover {
+            background-color: var(--primary-hover);
+            transform: scale(1.05);
+        }
+
+        .btn-outline-spotify {
+            background-color: transparent;
+            color: var(--text-primary);
+            font-weight: 600;
+            border-radius: 25px;
+            padding: 7px 31px;
+            transition: all 0.2s ease;
+            border: 1px solid var(--text-secondary);
+        }
+
+        .btn-outline-spotify:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+        }
+
+        footer {
+            background-color: var(--bg-primary) !important;
+            border-top: 1px solid var(--border-color);
+            padding: 20px 0 !important;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .footer-custom .social-icons {
+            padding-left: 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            list-style-type: none;
+        }
+
+        .footer-custom .social-icons li a {
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-custom .social-icons li a:hover {
+            color: var(--primary-color);
+        }
+
+        .footer-custom .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .navbar-collapse {
+                background-color: var(--bg-primary);
+                padding: 15px;
+                border-radius: 8px;
+                margin-top: 10px;
+            }
+
+            .search-form {
+                margin: 15px 0;
+            }
+
+            .theme-switcher {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='music.jpeg') }}" alt="Logo" height="64" class="me-2" style=" border-radius: 50%; object-fit: cover;">
+                <span class="d-none d-md-inline">MusicHub</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}" href="{{ url_for('index') }}">Home Page</a>
+                    </li>
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'recommendations' %}active{% endif %}" href="{{ url_for('recommendations') }}">Suggestions</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'chatbot_page' %}active{% endif %}" href="{{ url_for('chatbot_page') }}">Chatbot</a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <form class="d-flex me-4 search-form" action="{{ url_for('index') }}" method="get">
+                    <div class="input-group">
+                        <input class="form-control" type="search" name="search" placeholder="Search for a song or artist..." value="{{ search_query|default('') }}">
+                        <button class="btn" type="submit"><i class="fas fa-search"></i></button>
+                    </div>
+                </form>
+
+                <button class="theme-switcher d-none d-md-inline" id="themeToggle">
+                    <i class="fas fa-sun" id="themeIcon"></i>
+                </button>
+
+                <ul class="navbar-nav">
+                    {% if current_user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-1"></i>{{ current_user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fas fa-id-card me-2"></i>My Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Log Out</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item d-flex align-items-center">
+                        <a class="nav-link {% if request.endpoint == 'login' %}active{% endif %} me-2" href="{{ url_for('login') }}">Login</a>
+                        <a class="btn btn-spotify btn-sm" href="{{ url_for('register') }}" style="background-color:pink;">Register</a>
+                    </li>
+                    {% endif %}
+                </ul>
+
+                <button class="theme-switcher d-md-none" id="themeToggleMobile">
+                    <i class="fas fa-sun" id="themeIconMobile"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="container py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="py-3 text-center footer-custom">
+        <div class="container">
+            <ul class="social-icons list-unstyled mb-3">
+                <li><a href="https://instagram.com/" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a></li>
+                <li><a href="https://facebook.com/" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a></li>
+                <li><a href="https://x.com/" target="_blank" aria-label="X (Twitter)"><i class="fab fa-twitter"></i></a></li>
+                <li><a href="https://youtube.com/" target="_blank" aria-label="YouTube"><i class="fab fa-youtube"></i></a></li>
+            </ul>
+            <span>&copy; 2025 Music Recommendation System</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeToggleMobile = document.getElementById('themeToggleMobile');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeIconMobile = document.getElementById('themeIconMobile');
+
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+
+            updateThemeIcon(savedTheme);
+            applyThemeToAllElements(savedTheme);
+
+            function updateThemeIcon(theme) {
+                const iconClass = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+                if (themeIcon) themeIcon.className = iconClass;
+                if (themeIconMobile) themeIconMobile.className = iconClass;
+            }
+
+            function applyThemeToAllElements(theme) {
+                const allElements = document.querySelectorAll('*');
+                allElements.forEach(element => {
+                    element.style.transition = 'all 0.3s ease';
+                });
+
+                setTimeout(() => {
+                    allElements.forEach(element => {
+                        element.style.transition = '';
+                    });
+                }, 300);
+            }
+
+            function toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+                applyThemeToAllElements(newTheme);
+            }
+
+            if (themeToggle) {
+                themeToggle.addEventListener('click', toggleTheme);
+            }
+
+            if (themeToggleMobile) {
+                themeToggleMobile.addEventListener('click', toggleTheme);
+            }
+
+            function fetchSearchResults(query) {
+                console.log('fetchSearchResults çağrıldı:', query);
+                fetch(`/api/search?q=${encodeURIComponent(query)}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`API yanıt vermedi: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('API Yanıtı:', data);
+                        displaySearchResults(data);
+                    })
+                    .catch(error => {
+                        console.error('Arama hatası:', error);
+                        displayError('Arama yapılırken bir hata oluştu.');
+                    });
+            }
+
+            function displayError(message) {
+                searchResults.innerHTML = '';
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'search-result-item error';
+                errorDiv.textContent = message;
+                errorDiv.style.padding = '10px 15px';
+                errorDiv.style.color = '#ff5c5c';
+                searchResults.appendChild(errorDiv);
+                searchResults.style.display = 'block';
+                console.log('Hata mesajı gösterildi:', message);
+            }
+
+            function displaySearchResults(results) {
+                console.log('displaySearchResults çağrıldı, sonuçlar:', results);
+                searchResults.innerHTML = '';
+
+                if (!results || results.length === 0) {
+                    const noResult = document.createElement('div');
+                    noResult.className = 'search-result-item no-result';
+                    noResult.textContent = 'Sonuç bulunamadı';
+                    noResult.style.padding = '10px 15px';
+                    noResult.style.borderBottom = `1px solid var(--border-color)`;
+                    noResult.style.color = `var(--text-secondary)`;
+                    searchResults.appendChild(noResult);
+                } else {
+                    results.forEach(result => {
+                        const resultItem = document.createElement('div');
+                        resultItem.className = 'search-result-item';
+                        resultItem.setAttribute('data-value', `${result.track_name} - ${result.track_artist}`);
+
+                        const resultContent = `
+                            <div style="font-weight: 500; padding: 5px 0;">${result.track_name}</div>
+                            <div style="font-size: 0.85em; color: var(--text-secondary); padding: 0 0 5px 0;">${result.track_artist}</div>
+                        `;
+
+                        resultItem.innerHTML = resultContent;
+                        resultItem.style.padding = '10px 15px';
+                        resultItem.style.borderBottom = '1px solid var(--border-color)';
+                        resultItem.style.cursor = 'pointer';
+                        resultItem.style.color = 'var(--text-primary)';
+                        resultItem.style.transition = 'background-color 0.2s ease';
+
+                        resultItem.addEventListener('mouseover', function() {
+                            this.style.backgroundColor = 'var(--bg-quaternary)';
+                        });
+
+                        resultItem.addEventListener('mouseout', function() {
+                            this.style.backgroundColor = 'transparent';
+                        });
+
+                        searchResults.appendChild(resultItem);
+                    });
+                }
+
+                searchResults.style.display = 'block';
+                console.log('searchResults gösterildi, içerik:', searchResults.innerHTML);
+            }
+
+            const searchInput = document.querySelector('.search-form input[name="search"]');
+            if (!searchInput) {
+                console.error('Arama inputu bulunamadı!');
+                return;
+            }
+
+            const searchResults = document.createElement('div');
+            searchResults.className = 'search-results';
+
+            const inputGroup = searchInput.closest('.input-group');
+            if (inputGroup) {
+                inputGroup.style.position = 'relative';
+                inputGroup.appendChild(searchResults);
+            } else {
+                console.error('Input group bulunamadı!');
+                searchInput.parentElement.style.position = 'relative';
+                searchInput.parentElement.appendChild(searchResults);
+            }
+
+            let debounceTimer;
+
+            searchInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+
+                const query = this.value.trim();
+                console.log('Arama sorgusu:', query);
+
+                if (query.length < 2) {
+                    searchResults.style.display = 'none';
+                    return;
+                }
+
+                debounceTimer = setTimeout(() => {
+                    fetchSearchResults(query);
+                }, 300);
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                    searchResults.style.display = 'none';
+                }
+            });
+
+            searchResults.addEventListener('click', function(e) {
+                const target = e.target.closest('.search-result-item');
+                if (target) {
+                    searchInput.value = target.getAttribute('data-value');
+                    searchResults.style.display = 'none';
+                    document.querySelector('.search-form').submit();
+                }
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

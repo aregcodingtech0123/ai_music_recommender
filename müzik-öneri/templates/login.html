@@ -1,0 +1,186 @@
+<!-- login.html -->
+{% extends "base.html" %}
+
+{% block title %}Login - Music Recommendation System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h1 class="slogan text-center mb-4" style="background: linear-gradient(90deg, #1a3c34, rgb(209, 106, 160)); padding: 20px; border-radius: 10px; color: white;">
+            Where Your Taste Takes Center Stage!
+        </h1>
+        <div class="card shadow-lg border-0 theme-card">
+            <div class="card-header text-center" style="background: linear-gradient(90deg, rgb(239, 136, 190), rgb(209, 106, 160)); border-radius: 10px 10px 0 0; color: white;">
+                <h4 class="card-title mb-0" style="color:white;"><i class="fas fa-sign-in-alt me-2"></i>Login</h4>
+            </div>
+            <div class="card-body p-4 theme-card-body">
+                <form method="post" action="{{ url_for('login') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label theme-text">User Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text theme-input-icon"><i class="fas fa-user"></i></span>
+                            <input type="text" class="form-control theme-input" id="username" name="username" placeholder="Enter your username" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label theme-text">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text theme-input-icon"><i class="fas fa-lock"></i></span>
+                            <input type="password" class="form-control theme-input" id="password" name="password" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input theme-checkbox" id="remember" name="remember">
+                        <label class="form-check-label theme-text" for="remember">Remember Me</label>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-lg" style="background: rgb(239, 136, 190); color: white; border: none; transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(90deg, #2e7d32, #1a3c34)'; this.style.color='white'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='rgb(239, 136, 190)';  this.style.transform='translateY(0)';">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login Now
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center py-3 theme-card-footer">
+                <p class="mb-0 theme-text">Don't have an account? 
+                    <a href="{{ url_for('register') }}" class="fw-bold theme-link">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Light Theme (Default) */
+.theme-text {
+    color: #333 !important;
+}
+
+.theme-card {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+}
+
+.theme-card-body {
+    background-color: #ffffff;
+}
+
+.theme-card-footer {
+    background-color: #f8f9fa;
+}
+
+.theme-input {
+    background-color: #ffffff !important;
+    border: 1px solid #ced4da;
+    color: #333 !important;
+}
+
+.theme-input:focus {
+    background-color: #ffffff !important;
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    color: #333 !important;
+}
+
+.theme-input-icon {
+    background-color: #007bff;
+    color: white;
+    border: 1px solid #007bff;
+}
+
+.theme-checkbox {
+    background-color: #ffffff;
+    border: 1px solid #ced4da;
+}
+
+.theme-checkbox:checked {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.theme-link {
+    color: rgb(239, 136, 190);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.theme-link:hover {
+    color: #ADD8E6;
+    text-decoration: none;
+}
+
+.slogan {
+    background: linear-gradient(90deg, #1a3c34, rgb(209, 106, 160)) !important;
+    color: white !important;
+}
+
+/* Dark Theme */
+[data-theme="dark"] .theme-text {
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .theme-card {
+    background-color: #2d3748;
+    border: 1px solid #4a5568;
+}
+
+[data-theme="dark"] .theme-card-body {
+    background-color: #2d3748;
+}
+
+[data-theme="dark"] .theme-card-footer {
+    background-color: #1a202c;
+}
+
+[data-theme="dark"] .theme-input {
+    background-color: #4a5568 !important;
+    border: 1px solid #718096;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .theme-input::placeholder {
+    color: #a0aec0 !important;
+}
+
+[data-theme="dark"] .theme-input:focus {
+    background-color: #4a5568 !important;
+    border-color: #68d391;
+    box-shadow: 0 0 0 0.2rem rgba(104, 211, 145, 0.25);
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .theme-input-icon {
+    background-color: #68d391;
+    color: #1a202c;
+    border: 1px solid #68d391;
+}
+
+[data-theme="dark"] .theme-checkbox {
+    background-color: #4a5568;
+    border: 1px solid #718096;
+}
+
+[data-theme="dark"] .theme-checkbox:checked {
+    background-color: #68d391;
+    border-color: #68d391;
+}
+
+[data-theme="dark"] .theme-link {
+    color: rgb(239, 136, 190);
+}
+
+[data-theme="dark"] .theme-link:hover {
+    color: #ADD8E6;
+}
+
+/* Smooth transitions */
+.theme-card,
+.theme-card-body,
+.theme-card-footer,
+.theme-input,
+.theme-text,
+.theme-link,
+.theme-checkbox {
+    transition: all 0.3s ease;
+}
+</style>
+{% endblock %}

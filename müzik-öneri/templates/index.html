@@ -1,0 +1,718 @@
+{% extends "base.html" %}
+
+{% block title %}Home Page - Music Recommendation System{% endblock %}
+
+{% block content %}
+<div class="spotify-container">
+    <!-- Sol Sidebar -->
+    <div class="spotify-sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-header">Home Page</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item active">
+                    <a href="{{ url_for('index') }}">
+                        <i class="fas fa-home"></i>
+                        <span>Home Page</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-header">Bookcase</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item">
+                    <a href="{{ url_for('profile') }}">
+                        <i class="fas fa-heart"></i>
+                        <span>Popular Songs</span>
+                    </a>
+                </li>
+                {% if current_user.is_authenticated %}
+                <li class="sidebar-menu-item">
+                    <a href="{{ url_for('recommendations') }}">
+                        <i class="fas fa-headphones"></i>
+                        <span>Suggestions For You</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-header">Types</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item {% if not current_genre %}active{% endif %}">
+                    <a href="{{ url_for('index') }}">
+                        <span>All Types</span>
+                    </a>
+                </li>
+                {% for genre in genres %}
+                <li class="sidebar-menu-item {% if current_genre == genre %}active{% endif %}">
+                    <a href="{{ url_for('index', genre=genre) }}">
+                        <span>{{ genre|capitalize }}</span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Ana İçerik Bölümü -->
+    <div class="spotify-main-content">
+        <!-- Main Content Area -->
+        <div class="content-area">
+            <!-- Page Header - Dinamik Başlık -->
+            <div class="page-header">
+                <h1>
+                    {% if search_query %}
+                        "{{ search_query }}" Results for
+                    {% elif current_genre %}
+                        {{ current_genre }}
+                    {% else %}
+                       Popular Music
+                    {% endif %}
+                </h1>
+                <div class="header-controls">
+                    <span class="result-count">{{ pagination.total }} Result</span>
+                </div>
+            </div>
+
+            <!-- Sections and Cards -->
+            <div class="spotify-sections">
+                <!-- Main Content Section -->
+                <section class="main-section">
+                    <div class="section-header">
+                        <h2>
+                            {% if search_query %}
+                                "{{ search_query }}" Results for
+                            {% elif current_genre %}
+                                {{ current_genre }} Musics
+                            {% else %}
+                               All Music
+                            {% endif %}
+                        </h2>
+                    </div>
+                    <div class="card-grid">
+                        {% for track in tracks %}
+                        <div class="spotify-card">
+                            <div class="card-image">
+                                <a href="{{ url_for('track_detail', track_id=track.id) }}" class="card-title">
+                                {% if track.thumbnail_url %}
+                                    <img src="{{ track.thumbnail_url }}" alt="{{ track.track_name }}" class="track-thumbnail">
+                                {% else %}
+                                    <div class="image-placeholder">
+                                        <i class="fas fa-music"></i>
+                                    </div>
+                                {% endif %}
+                                </a>
+                                <div class="card-play-button">
+                                    <a href="{{ url_for('listen_track', track_id=track.id) }}" class="play-icon">
+                                        <i class="fas fa-play"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <a href="{{ url_for('track_detail', track_id=track.id) }}" class="card-title">
+                                    {{ track.track_name }}
+                                </a>
+                                <p class="card-artist">{{ track.track_artist }}</p>
+                                <span class="card-genre">{{ track.playlist_genre|capitalize }}</span>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="no-results">
+                            <i class="fas fa-search fa-2x mb-3"></i>
+                            <p>No results found.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+
+            <!-- Pagination -->
+            {% if pagination.pages > 1 %}
+            <div class="spotify-pagination">
+                <nav>
+                    <ul class="pagination">
+                        {% if pagination.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('index', page=pagination.prev_num, search=search_query, genre=current_genre) }}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="fas fa-chevron-left"></i></span>
+                        </li>
+                        {% endif %}
+
+                        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                {% if page_num == pagination.page %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('index', page=page_num, search=search_query, genre=current_genre) }}">{{ page_num }}</a>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('index', page=pagination.next_num, search=search_query, genre=current_genre) }}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link"><i class="fas fa-chevron-right"></i></span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+</div>
+
+<style>
+    /* Spotify Benzeri Ana Stiller - CSS Variables ile Theme Support */
+    .spotify-container {
+        --sidebar-width: 240px;
+        --right-sidebar-width: 280px;
+
+        display: flex;
+        height: 100vh;
+        width: 115%;
+    }
+
+    /* Sidebar Styles */
+    .spotify-sidebar {
+        width: var(--sidebar-width);
+        height: 100%;
+        background-color: var(--bg-primary);
+        padding: 24px 0;
+        flex-shrink: 0;
+        border-right: 1px solid var(--border-color);
+    }
+
+    .sidebar-section {
+        margin-bottom: 24px;
+        padding: 0 24px;
+    }
+
+    .sidebar-header {
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 16px;
+        letter-spacing: 0.1em;
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar-menu-item {
+        margin-bottom: 8px;
+    }
+
+    .sidebar-menu-item a {
+        display: flex;
+        align-items: center;
+        color: var(--text-muted);
+        text-decoration: none;
+        padding: 8px 0;
+        font-size: 14px;
+        font-weight: 600;
+        transition: color var(--transition-duration) ease;
+        border-radius: 4px;
+    }
+
+    .sidebar-menu-item a i {
+        margin-right: 16px;
+        font-size: 20px;
+    }
+
+    .sidebar-menu-item:hover a {
+        color: pink;
+    }
+
+    .sidebar-menu-item.active a {
+        color: var(--accent-primary);
+    }
+
+    /* Main Content */
+    .spotify-main-content {
+        flex: 1;
+        background: #FFFFFF;
+        height: 100%;
+        overflow-y: auto;
+        position: relative;
+    }
+
+
+
+    /* Dark tema için */
+    [data-theme="dark"] .spotify-main-content {
+      background: #121212;
+    }
+
+    /* Content Area */
+    .content-area {
+        padding: 24px 32px 120px;
+        margin-left: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 90%;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 24px;
+        width: 100%;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+        color: var(--text-primary);
+    }
+
+    .header-controls {
+        display: flex;
+        align-items: center;
+    }
+
+    .result-count {
+        color: var(--text-muted);
+        font-size: 16px;
+    }
+
+    /* Sections */
+    .spotify-sections {
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+        width: 100%;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0;
+        color: var(--text-primary);
+    }
+
+    .see-all {
+        color: var(--text-muted);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: color var(--transition-duration) ease;
+    }
+
+    .see-all:hover {
+        text-decoration: underline;
+        color: var(--text-primary);
+    }
+
+    /* Card Grid */
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 24px;
+    }
+
+    /* Spotify Card */
+    .spotify-card {
+        background-color: var(--bg-secondary);
+        border-radius: var(--border-radius);
+        padding: 16px;
+        transition: background-color var(--transition-duration) ease, transform var(--transition-duration) ease;
+        position: relative;
+        border: 1px solid var(--border-color);
+    }
+
+    .spotify-card:hover {
+        background-color: var(--bg-hover);
+        transform: translateY(-2px);
+    }
+
+    .card-image {
+        position: relative;
+        width: 100%;
+        padding-bottom: 100%; /* Square aspect ratio */
+        margin-bottom: 16px;
+        border-radius: calc(var(--border-radius) - 4px);
+        overflow: hidden;
+    }
+
+    .image-placeholder {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: var(--bg-tertiary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 48px;
+        border: 2px dashed var(--border-color);
+    }
+
+    .card-play-button {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: all var(--transition-duration) ease;
+    }
+
+    .spotify-card:hover .card-play-button {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .play-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: var(--accent-primary);
+        color: var(--accent-text);
+        box-shadow: var(--shadow-medium);
+        transition: all var(--transition-duration) ease;
+        border: none;
+        text-decoration: none;
+    }
+
+    .play-icon:hover {
+        background-color: var(--accent-secondary);
+        transform: scale(1.05);
+    }
+
+    .card-body {
+        padding: 4px 0;
+    }
+
+    .card-title {
+        display: block;
+        color: var(--text-primary);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: color var(--transition-duration) ease;
+    }
+
+    .card-title:hover {
+        color: var(--accent-primary);
+    }
+
+    .card-artist {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin: 0 0 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .card-genre {
+        display: inline-block;
+        background-color: var(--bg-tertiary);
+        color: var(--text-muted);
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 12px;
+        margin-top: 8px;
+        border: 1px solid var(--border-color);
+    }
+
+    /* No Results */
+    .no-results {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 0;
+        color: var(--text-muted);
+        background-color: var(--bg-secondary);
+        border-radius: var(--border-radius);
+        border: 2px dashed var(--border-color);
+    }
+
+    .no-results i {
+        margin-bottom: 16px;
+        font-size: 48px;
+        opacity: 0.5;
+    }
+
+    /* Pagination */
+    .spotify-pagination {
+        margin-top: 40px;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .pagination {
+        display: flex;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .page-item {
+        display: flex;
+    }
+
+    .page-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        height: 33px;
+        border-radius: 50%;
+        padding: 0;
+        background-color: var(--bg-secondary);
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: all var(--transition-duration) ease;
+        font-size: 15px;
+        font-weight: 500;
+        border: 1px solid var(--border-color);
+    }
+
+    .page-link:hover:not(.disabled) {
+        background-color: var(--bg-hover);
+        transform: scale(1.05);
+        color: var(--accent-primary);
+    }
+
+    .page-item.active .page-link {
+        background-color: var(--accent-primary);
+        color: var(--accent-text);
+        font-weight: 600;
+        border-color: var(--accent-primary);
+    }
+
+    .page-item.disabled .page-link {
+        border-radius: 50% !important;
+        background-color: var(--bg-tertiary);
+        color: var(--text-muted);
+        cursor: not-allowed;
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    /* Sayfa numaraları için ekstra padding */
+    .page-item:not(.disabled):not(.active) .page-link {
+        padding: 0 10px;
+        border-radius: 16px;
+    }
+
+    .recommendation-card {
+        background-color: var(--bg-secondary);
+        border-radius: var(--border-radius);
+        padding: 16px;
+        display: flex;
+        margin-bottom: 16px;
+        border: 1px solid var(--border-color);
+        transition: background-color var(--transition-duration) ease;
+    }
+
+    .recommendation-card:hover {
+        background-color: var(--bg-hover);
+    }
+
+    .card-icon {
+        width: 48px;
+        height: 48px;
+        background-color: var(--accent-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 16px;
+        color: var(--accent-text);
+        font-size: 20px;
+    }
+
+    .card-content {
+        flex: 1;
+    }
+
+    .card-content h5 {
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0 0 4px;
+        color: var(--text-primary);
+    }
+
+    .card-content p {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin: 0 0 16px;
+    }
+
+    .btn-spotify {
+        display: inline-flex;
+        align-items: center;
+        background-color: var(--accent-primary);
+        color: var(--accent-text);
+        padding: 8px 16px;
+        border-radius: 24px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all var(--transition-duration) ease;
+        border: none;
+    }
+
+    .btn-spotify:hover {
+        background-color: var(--accent-secondary);
+        transform: scale(1.05);
+        color: var(--accent-text);
+    }
+
+    .btn-spotify i {
+        margin-right: 6px;
+    }
+
+    .track-thumbnail {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: calc(var(--border-radius) - 4px);
+        transition: transform var(--transition-duration) ease;
+    }
+
+    .spotify-card:hover .track-thumbnail {
+        transform: scale(1.05);
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+        .spotify-right-sidebar {
+            display: none;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .card-grid {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 16px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .spotify-sidebar {
+            width: 72px;
+        }
+
+        .sidebar-menu-item a span,
+        .sidebar-header {
+            display: none;
+        }
+
+        .sidebar-menu-item a i {
+            margin-right: 0;
+            font-size: 24px;
+        }
+
+
+
+        .sidebar-section {
+            padding: 0 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .content-area {
+            padding: 24px 16px 120px;
+        }
+
+        .card-grid {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .content-area {
+            padding: 16px 12px 100px;
+        }
+
+        .card-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .page-header h1 {
+            font-size: 22px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+        }
+    }
+
+    /* Dark mode için özel ayarlamalar */
+    [data-theme="dark"] .spotify-container {
+        --bg-gradient-start: rgba(18,18,18,0.8);
+    }
+
+    [data-theme="light"] .spotify-container {
+        --bg-gradient-start: rgba(248,249,250,0.8);
+    }
+
+    [data-theme="neon"] .spotify-container {
+        --bg-gradient-start: rgba(15,15,35,0.8);
+    }
+
+    [data-theme="purple"] .spotify-container {
+        --bg-gradient-start: rgba(30,20,40,0.8);
+    }
+</style>
+{% endblock %}

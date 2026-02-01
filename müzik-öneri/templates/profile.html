@@ -1,0 +1,716 @@
+{% extends "base.html" %}
+
+{% block title %}Profil - {{ user.username }} - Music Recommendation System{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --spotify-black: #121212;
+        --spotify-dark-gray: #181818;
+        --spotify-gray: #282828;
+        --spotify-light-gray: #282828;
+        --spotify-pink: #EF88BE;
+        --spotify-pink-hover: #EF88BE;
+        --spotify-white: #ffffff;
+        --spotify-purple: #6c4de6;
+        --spotify-blue: #4687d6;
+        --spotify-orange: #ff9d00;
+
+        /* Light theme variables */
+        --bg-body-light: #ffffff;
+        --text-primary-light: #121212;
+        --bg-card-light: #f8f9fa;
+        --text-muted-light: #6c757d;
+        --bg-secondary-light: #e9ecef;
+        --border-light: rgba(0, 0, 0, 0.1);
+    }
+
+    .spotify-container {
+        background-color: var(--spotify-black);
+        color: var(--spotify-white);
+        padding: 2rem 1rem;
+        border-radius: 8px;
+    }
+
+    /* Light mode container */
+    [data-theme="light"] .spotify-container {
+        background-color: var(--bg-body-light);
+        color: var(--text-primary-light);
+    }
+
+    .spotify-card {
+        background-color: var(--spotify-dark-gray);
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        overflow: hidden;
+        margin-bottom: 2rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Light mode card */
+    [data-theme="light"] .spotify-card {
+        background-color: var(--bg-card-light);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .spotify-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 28px rgba(0,0,0,0.4);
+        transition-duration: 0.5s;
+    }
+
+    /* Light mode card hover */
+    [data-theme="light"] .spotify-card:hover {
+        box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+        transition-duration: 0.5s;
+    }
+
+    .spotify-card-header {
+        padding: 1.25rem;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* Light mode card header */
+    [data-theme="light"] .spotify-card-header {
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .spotify-card-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        color: var(--spotify-white);
+    }
+
+
+
+    /* Light mode card title */
+    [data-theme="light"] .spotify-card-title {
+        color: var(--text-primary-light);
+    }
+
+    .spotify-card-title i {
+        margin-right: 0.75rem;
+        color: var(--spotify-white);
+    }
+    
+    /* Light mode card title icon */
+    [data-theme="light"] .spotify-card-title i {
+        color: var(--text-primary-light);
+    }
+
+
+
+
+    .spotify-card-body {
+        padding: 1.5rem;
+    }
+
+    /* Light mode card body */
+    [data-theme="light"] .spotify-card-body {
+        background-color: var(--bg-card-light);
+    }
+
+    .spotify-card-footer {
+        padding: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.05);
+        text-align: center;
+    }
+
+    /* Light mode card footer */
+    [data-theme="light"] .spotify-card-footer {
+        border-top: 1px solid var(--border-light);
+    }
+
+    .spotify-header-profile {
+        background-color: var(--spotify-pink);
+    }
+
+    /* Light mode header profile */
+    [data-theme="light"] .spotify-header-profile {
+        background-color: var(--spotify-pink);
+        color: var(--spotify-black);
+    }
+
+    .spotify-header-recommendations {
+        background-color: #ef88be;
+    }
+
+    /* Light mode header recommendations */
+    [data-theme="light"] .spotify-header-recommendations {
+        background-color: var(--spotify-pink);
+        color: var(--spotify-white);
+    }
+
+    .spotify-header-history {
+        background-color: var(--spotify-dark-gray);
+    }
+
+    /* Light mode header history */
+    [data-theme="light"] .spotify-header-history {
+        background-color: var(--bg-card-light);
+    }
+
+    .spotify-header-stats {
+        background-color: var(--spotify-pink);
+    }
+
+    /* Light mode header stats */
+    [data-theme="light"] .spotify-header-stats {
+        color: var(--spotify-white);
+    }
+
+    .spotify-profile-avatar {
+        height: 120px;
+        width: 120px;
+        border-radius: 50%;
+        background-color: var(--spotify-gray);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        font-size: 3rem;
+        color: var(--spotify-pink);
+    }
+
+    /* Light mode profile avatar */
+    [data-theme="light"] .spotify-profile-avatar {
+        background-color: var(--bg-secondary-light);
+        color: var(--spotify-pink);
+    }
+
+    .spotify-profile-username {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--spotify-white);
+    }
+
+    /* Light mode profile username */
+    [data-theme="light"] .spotify-profile-username {
+        color: var(--text-primary-light);
+    }
+
+    .spotify-profile-email {
+        color: var(--spotify-text-muted);
+        margin-bottom: 0.5rem;
+    }
+
+    /* Light mode profile email */
+    [data-theme="light"] .spotify-profile-email {
+        color: var(--text-muted-light);
+    }
+
+    .spotify-profile-date {
+        font-size: 0.8rem;
+        color: var(--spotify-text-muted);
+        margin-bottom: 1.5rem;
+    }
+
+    /* Light mode profile date */
+    [data-theme="light"] .spotify-profile-date {
+        color: var(--text-muted-light);
+    }
+
+    .spotify-profile-stats {
+        background-color: var(--spotify-gray);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    /* Light mode profile stats */
+    [data-theme="light"] .spotify-profile-stats {
+        background-color: var(--bg-secondary-light);
+    }
+
+    .spotify-stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* Light mode stat item */
+    [data-theme="light"] .spotify-stat-item {
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .spotify-stat-item:last-child {
+        border-bottom: none;
+    }
+
+    .spotify-stat-label {
+        display: flex;
+        align-items: center;
+    }
+
+    .spotify-stat-label i {
+        margin-right: 0.5rem;
+        color: var(--spotify-text-muted);
+    }
+
+    /* Light mode stat label icon */
+    [data-theme="light"] .spotify-stat-label i {
+        color: var(--text-muted-light);
+    }
+
+    .spotify-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        background-color: rgba(255,255,255,0.1);
+        border-radius: 16px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--spotify-white);
+    }
+
+    /* Light mode badge */
+    [data-theme="light"] .spotify-badge {
+        background-color: rgba(0,0,0,0.1);
+        color: var(--text-primary-light);
+    }
+
+    .spotify-badge-green {
+        background-color: var(--spotify-pink);
+        color: var(--spotify-black);
+    }
+
+    .spotify-badge-orange {
+        background-color: var(--spotify-orange);
+        color: var(--spotify-black);
+    }
+
+    .spotify-badge-blue {
+        background-color: var(--spotify-blue);
+        color: var(--spotify-white);
+    }
+
+    .spotify-badge-purple {
+        background-color: var(--spotify-purple);
+        color: var(--spotify-white);
+    }
+
+    .spotify-recommendation-card {
+        background-color: var(--spotify-gray);
+        border-radius: 6px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+
+    /* Light mode recommendation card */
+    [data-theme="light"] .spotify-recommendation-card {
+        background-color: var(--bg-secondary-light);
+    }
+
+    .spotify-recommendation-card:hover {
+        background-color: rgba(255,255,255,0.1);
+        transform: translateY(-4px);
+    }
+
+    /* Light mode recommendation card hover */
+    [data-theme="light"] .spotify-recommendation-card:hover {
+        background-color: rgba(0,0,0,0.05);
+    }
+
+    .spotify-recommendation-body {
+        padding: 1rem;
+    }
+
+    /* Light mode recommendation body */
+    [data-theme="light"] .spotify-recommendation-body {
+        background-color: var(--bg-secondary-light);
+    }
+
+    .spotify-recommendation-title {
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--spotify-white);
+    }
+
+    /* Light mode recommendation title */
+    [data-theme="light"] .spotify-recommendation-title {
+        color: var(--text-primary-light);
+    }
+
+    .spotify-recommendation-artist {
+        color: var(--spotify-text-muted);
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Light mode recommendation artist */
+    [data-theme="light"] .spotify-recommendation-artist {
+        color: var(--text-muted-light);
+    }
+
+    .spotify-recommendation-footer {
+        padding: 0.75rem 1rem;
+        border-top: 1px solid rgba(255,255,255,0.05);
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* Light mode recommendation footer */
+    [data-theme="light"] .spotify-recommendation-footer {
+        border-top: 1px solid var(--border-light);
+    }
+
+    .spotify-btn {
+        background-color: transparent;
+        color: var(--spotify-white);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 500px;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+
+    /* Light mode button */
+    [data-theme="light"] .spotify-btn {
+        color: var(--text-primary-light);
+        border: 1px solid rgba(0,0,0,0.2);
+    }
+
+    .spotify-btn:hover {
+        border-color: var(--spotify-white);
+        transform: scale(1.04);
+    }
+
+    /* Light mode button hover */
+    [data-theme="light"] .spotify-btn:hover {
+        border-color: var(--text-primary-light);
+    }
+
+    .spotify-btn-sm {
+        padding: 0.35rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .spotify-btn-wide {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+
+    .spotify-btn-primary {
+        background-color: var(--spotify-pink);
+        border: none;
+        color: var(--spotify-white);
+    }
+
+    .spotify-btn-primary:hover {
+        background-color: var(--spotify-pink-hover);
+    }
+
+    .spotify-alert {
+        background-color: rgba(255,255,255,0.1);
+        border: none;
+        border-radius: 6px;
+        padding: 1rem;
+        color: var(--spotify-white);
+    }
+
+    /* Light mode alert */
+    [data-theme="light"] .spotify-alert {
+        background-color: rgba(0,0,0,0.1);
+        color: var(--text-primary-light);
+    }
+
+    .spotify-alert i {
+        margin-right: 0.5rem;
+        color: var(--spotify-pink);
+    }
+
+    .spotify-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .spotify-table th {
+        background-color: rgba(255,255,255,0.05);
+        color: var(--spotify-text-muted);
+        font-weight: 600;
+        text-align: left;
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    /* Light mode table header */
+    [data-theme="light"] .spotify-table th {
+        background-color: rgba(0,0,0,0.05);
+        color: var(--text-muted-light);
+    }
+
+    .spotify-table td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* Light mode table cell */
+    [data-theme="light"] .spotify-table td {
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    .spotify-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .spotify-table tbody tr {
+        transition: background-color 0.2s ease;
+    }
+
+    .spotify-table tbody tr:hover {
+        background-color: rgba(255,255,255,0.05);
+    }
+
+    /* Light mode table row hover */
+    [data-theme="light"] .spotify-table tbody tr:hover {
+        background-color: rgba(0,0,0,0.05);
+    }
+
+    .spotify-btn-group {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .spotify-rating-stars {
+        color: var(--spotify-orange);
+    }
+
+    .spotify-empty-message {
+        color: var(--spotify-text-muted);
+        text-align: center;
+        padding: 2rem;
+    }
+
+    /* Light mode empty message */
+    [data-theme="light"] .spotify-empty-message {
+        color: var(--text-muted-light);
+    }
+
+    @media (max-width: 768px) {
+        .spotify-container {
+            padding: 1rem 0.5rem;
+        }
+
+        .spotify-card {
+            margin-bottom: 1.5rem;
+        }
+    }
+</style>
+
+<div class="spotify-container">
+    <div class="row">
+        <div class="col-md-4">
+            <!-- Profil Bilgileri -->
+            <div class="spotify-card">
+                <div class="spotify-card-header spotify-header-profile">
+                    <h5 class="spotify-card-title"><i class="fas fa-user-circle"></i>Profile Information</h5>
+                </div>
+                <div class="spotify-card-body">
+                    <div class="text-center">
+                        <div class="spotify-profile-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <h4 class="spotify-profile-username">{{ user.username }}</h4>
+                        <p class="spotify-profile-email">{{ user.email }}</p>
+                        <p class="spotify-profile-date">Membership date: {{ user.created_at.strftime('%d.%m.%Y') }}</p>
+                    </div>
+
+                    <div class="spotify-profile-stats">
+                        <div class="spotify-stat-item">
+                            <div class="spotify-stat-label">
+                                <i class="fas fa-headphones"></i>
+                                <span>Listened Songs</span>
+                            </div>
+                            <span class="spotify-badge spotify-badge-green">{{ user.listening_history|length }}</span>
+                        </div>
+                        <div class="spotify-stat-item">
+                            <div class="spotify-stat-label">
+                                <i class="fas fa-star"></i>
+                                <span>Ratings</span>
+                            </div>
+                            <span class="spotify-badge spotify-badge-green">{{ user.ratings|length }}</span>
+                        </div>
+                        {% if rating_stats and rating_stats.average %}
+                        <div class="spotify-stat-item">
+                            <div class="spotify-stat-label">
+                                <i class="fas fa-star-half-alt"></i>
+                                <span>Average Rating Score</span>
+                            </div>
+                            <span class="spotify-badge spotify-badge-orange">
+                                {{ "%.1f"|format(rating_stats.average) }} / 5.0
+                            </span>
+                        </div>
+                        {% endif %}
+                        {% if rating_stats and rating_stats.top_genre %}
+                        <div class="spotify-stat-item">
+                            <div class="spotify-stat-label">
+                                <i class="fas fa-music"></i>
+                                <span>Favorite Genre</span>
+                            </div>
+                            <span class="spotify-badge spotify-badge-blue">{{ rating_stats.top_genre|capitalize }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-8">
+            <!-- Öneriler -->
+            <div class="spotify-card">
+                <div class="spotify-card-header spotify-header-recommendations">
+                    <h5 class="spotify-card-title"><i class="fas fa-thumbs-up"></i>Suggestions For You</h5>
+                </div>
+                <div class="spotify-card-body">
+                    {% if recommendations %}
+                    <div class="row row-cols-1 row-cols-md-2 g-3">
+                        {% for track in recommendations %}
+                        <div class="col">
+                            <div class="spotify-recommendation-card">
+                                <div class="spotify-recommendation-body">
+                                    <h5 class="spotify-recommendation-title">{{ track.track_name }}</h5>
+                                    <h6 class="spotify-recommendation-artist">{{ track.track_artist }}</h6>
+                                    <div>
+                                        <span class="spotify-badge">{{ track.playlist_genre|capitalize }}</span>
+                                        <span class="spotify-badge spotify-badge-purple">Similarity: {{ "%.2f"|format(track.similarity_score) }}</span>
+                                    </div>
+                                </div>
+                                <div class="spotify-recommendation-footer">
+                                    <a href="{{ url_for('track_detail', track_id=track.id) }}" class="spotify-btn spotify-btn-sm">
+                                        <i class="fas fa-info-circle me-1"></i>Detail
+                                    </a>
+                                    <a href="{{ url_for('listen_track', track_id=track.id) }}" class="spotify-btn spotify-btn-sm spotify-btn-primary">
+                                        <i class="fas fa-play me-1"></i>Listen
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="spotify-alert">
+                        <i class="fas fa-info-circle"></i>Please rate some songs so that suggestions can be generated.
+                    </div>
+                    {% endif %}
+                </div>
+                {% if recommendations %}
+                <div class="spotify-card-footer">
+                    <a href="{{ url_for('recommendations') }}" class="spotify-btn spotify-btn-primary spotify-btn-wide">
+                        <i class="fas fa-headphones me-2"></i>All Suggestions
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Dinleme Geçmişi -->
+            <div class="spotify-card">
+                <div class="spotify-card-header spotify-header-history">
+                    <h5 class="spotify-card-title"><i class="fas fa-history"></i>Last Listened Songs</h5>
+                </div>
+                <div class="spotify-card-body p-0">
+                    {% if listening_history %}
+                    <div class="table-responsive">
+                        <table class="spotify-table">
+                            <thead>
+                                <tr>
+                                    <th width="5%">#</th>
+                                    <th width="35%">Song</th>
+                                    <th width="30%">Artist</th>
+                                    <th width="15%">Type</th>
+                                    <th width="15%">Transactions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for history, track in listening_history %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ track.track_name }}</td>
+                                    <td>{{ track.track_artist }}</td>
+                                    <td><span class="spotify-badge">{{ track.playlist_genre|capitalize }}</span></td>
+                                    <td>
+                                        <div class="spotify-btn-group">
+                                            <a href="{{ url_for('track_detail', track_id=track.id) }}" class="spotify-btn spotify-btn-sm" title="Detaylar">
+                                                <i class="fas fa-info-circle"></i>
+                                            </a>
+                                            <a href="{{ url_for('listen_track', track_id=track.id) }}" class="spotify-btn spotify-btn-sm spotify-btn-primary" title="Dinle">
+                                                <i class="fas fa-play"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="spotify-empty-message">
+                        <p>You haven't listened to any songs yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+
+
+            <!-- Kullanıcının Oy Verdiği Şarkılar Listesi -->
+            <div class="spotify-card mt-4">
+                <div class="spotify-card-header spotify-header-stats">
+                    <h5 class="spotify-card-title"><i class="fas fa-music"></i> Rated Songs</h5>
+                </div>
+                <div class="spotify-card-body p-0">
+                    <div class="table-responsive">
+                        <table class="spotify-table">
+                            <thead>
+                                <tr>
+                                    <th>Song Name</th>
+                                    <th>Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for song in rating_stats.rated_songs %}
+                                <tr>
+                                    <td>{{ song.track_name }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="spotify-rating-stars me-2">
+                                                {% for i in range(5) %}
+                                                    {% if i < song.rating|int %}
+                                                    <i class="fas fa-star"></i>
+                                                    {% elif i < song.rating %}
+                                                    <i class="fas fa-star-half-alt"></i>
+                                                    {% else %}
+                                                    <i class="far fa-star"></i>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </div>
+                                            <span>{{ song.rating }}</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

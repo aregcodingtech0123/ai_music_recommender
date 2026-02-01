@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block title %}Personalized Music Recommendations{% endblock %}
+
+{% block content %}
+<style>
+    .recommendations-container {
+        padding: 24px 32px 120px;
+        background: linear-gradient(to bottom, rgba(18,18,18,0.8) 0%, var(--spotify-black) 100%);
+        min-height: 100%;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 24px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .page-subtitle {
+        color: var(--spotify-text-muted);
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+
+    .no-recommendations {
+        background-color: var(--spotify-dark-gray);
+        border-radius: 8px;
+        padding: 48px 20px;
+        text-align: center;
+        color: var(--spotify-text-muted);
+    }
+
+    .no-recommendations i {
+        font-size: 40px;
+        margin-bottom: 15px;
+        color: var(--spotify-green);
+    }
+
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 24px;
+        margin-bottom: 40px;
+    }
+
+    .spotify-card {
+        background-color: var(--spotify-dark-gray);
+        border-radius: 8px;
+        padding: 16px;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .spotify-card:hover {
+        background-color: var(--spotify-medium-gray);
+    }
+
+    .card-image {
+        position: relative;
+        width: 100%;
+        padding-bottom: 100%;
+        margin-bottom: 16px;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .image-placeholder {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: var(--spotify-light-gray); /* Bu satırı değiştiriyoruz */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--spotify-text-muted); /* İkon rengi */
+        font-size: 48px;
+    }
+
+    .card-play-button {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: all 0.3s ease;
+    }
+
+    .spotify-card:hover .card-play-button {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .play-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: var(--spotify-green);
+        color: black;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        transition: all 0.2s ease;
+        border: none;
+        text-decoration: none;
+    }
+
+    .play-icon:hover {
+        background-color: var(--spotify-highlight);
+        transform: scale(1.05);
+    }
+
+    .card-body {
+        padding: 4px 0;
+        min-height: 80px;
+
+    }
+
+    .card-title {
+        display: block;
+        color: black;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    [data-theme="dark"] .card-title {
+        color: white; /* Karanlık modda .card-title rengi */
+    }
+
+    .card-artist {
+        color: var(--spotify-text-muted);
+        font-size: 14px;
+        margin: 0 0 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .card-genre {
+        display: inline-block;
+        background-color: rgba(108, 77, 230, 0.2);
+        color: #8a6eff;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+    }
+
+    .card-similarity {
+        display: inline-block;
+        color: var(--spotify-green);
+        font-size: 12px;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+
+    .info-section {
+        background-color: var(--spotify-dark-gray);
+        border-radius: 8px;
+        padding: 24px;
+        margin-top: 40px;
+    }
+
+    .info-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    .info-text {
+        color: var(--spotify-text-muted);
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .info-tip {
+        background-color: rgba(30, 215, 96, 0.1);
+        border-radius: 4px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+    }
+
+    .info-tip i {
+        color: var(--spotify-green);
+        font-size: 20px;
+        margin-right: 12px;
+    }
+
+    .info-tip-text {
+        font-size: 14px;
+        color: var(--spotify-text-muted);
+    }
+
+    @media (max-width: 992px) {
+        .card-grid {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 16px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .recommendations-container {
+            padding: 24px 16px 120px;
+        }
+
+        .card-grid {
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .recommendations-container {
+            padding: 16px 12px 100px;
+        }
+
+        .card-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .page-title {
+            font-size: 22px;
+        }
+    }
+    .card-image {
+        position: relative;
+        width: 100%;
+        padding-bottom: 100%;
+        margin-bottom: 16px;
+        border-radius: 4px;
+        overflow: hidden;
+        background-color: #282828; /* Fallback arkaplan rengi */
+    }
+
+    .card-image img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .spotify-card:hover .card-image img {
+        transform: scale(1.05);
+    }
+
+    .image-placeholder {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #535353 0%, #282828 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #b3b3b3;
+        font-size: 48px;
+    }
+</style>
+
+<div class="recommendations-container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Personalized Recommendations</h1>
+            <p class="page-subtitle">Specially selected songs based on your listening history and tastes</p>
+        </div>
+        <span class="result-count">{{ tracks|length }} Results</span>
+    </div>
+
+    {% if not tracks %}
+    <div class="no-recommendations">
+        <i class="fas fa-music"></i>
+        <h4>No suggestions yet</h4>
+        <p>You can get personalized recommendations by listening to and rating more songs</p>
+    </div>
+    {% endif %}
+
+    {% if tracks %}
+    <div class="card-grid">
+        {% for track in tracks %}
+        <div class="spotify-card">
+            <!-- Card image kısmını güncelle -->
+            <div class="card-image">
+                {% if track.thumbnail_url %}
+                <img src="{{ track.thumbnail_url }}" alt="{{ track.track_name }}" style="position: absolute; width: 100%; height: 100%; object-fit: cover;">
+                {% else %}
+                <div class="image-placeholder">
+                    <i class="fas fa-music"></i>
+                </div>
+                {% endif %}
+                <div class="card-play-button">
+                    <a href="{{ url_for('listen_track', track_id=track.id) }}" class="play-icon">
+                        <i class="fas fa-play"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('track_detail', track_id=track.id) }}" class="card-title">
+                    {{ track.track_name }}
+                </a>
+                <p class="card-artist">{{ track.track_artist }}</p>
+                <div>
+                    <span class="card-genre">{{ track.playlist_genre|capitalize }}</span>
+                    <span class="card-similarity">Similarity: {{ (track.similarity_score * 100)|int }}%</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="info-section">
+        <h3 class="info-title">How Does the Recommendation System Work?</h3>
+        <p class="info-text">
+            Our recommendation algorithm analyzes the musical characteristics of songs you like to find similar songs. Each song you rate makes our recommendations even more personalized.
+        </p>
+        <div class="info-tip">
+            <i class="fas fa-lightbulb"></i>
+            <p class="info-tip-text">You can increase the variety of recommendations by listening to and rating songs from different genres!</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Track card hover effects
+    document.addEventListener('DOMContentLoaded', function() {
+        const trackCards = document.querySelectorAll('.spotify-card');
+
+        trackCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+                this.style.boxShadow = '0 8px 24px rgba(0,0,0,0.4)';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'none';
+                this.style.boxShadow = 'none';
+            });
+        });
+    });
+</script>
+{% endblock %}

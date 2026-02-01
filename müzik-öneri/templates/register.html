@@ -1,0 +1,189 @@
+<!-- register.html -->
+{% extends "base.html" %}
+
+{% block title %}Register - Music Recommendation System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+   <div class="col-md-6 col-lg-5">
+        <h1 class="slogan text-center mb-4" style="padding: 20px; border-radius: 10px;">
+            Join the Music Journey - Register Now!
+        </h1>
+        <div class="card shadow-lg border-0 theme-card">
+            <div class="card-header text-center" style="background: linear-gradient(90deg, #2e7d32, #1a3c34); border-radius: 10px 10px 0 0;">
+                <h4 class="card-title mb-0" style="color:white;"><i class="fas fa-user-plus me-2" style="color:white;"></i>Register</h4>
+            </div>
+            <div class="card-body p-4 theme-card-body">
+                <form method="post" action="{{ url_for('register') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label theme-text">User Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text theme-input-icon"><i class="fas fa-user"></i></span>
+                            <input type="text" class="form-control theme-input" id="username" name="username" placeholder="Enter your username" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label theme-text">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text theme-input-icon"><i class="fas fa-envelope"></i></span>
+                            <input type="email" class="form-control theme-input" id="email" name="email" placeholder="Enter your email" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label theme-text">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text theme-input-icon"><i class="fas fa-lock"></i></span>
+                            <input type="password" class="form-control theme-input" id="password" name="password" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label theme-text">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text theme-input-icon"><i class="fas fa-lock"></i></span>
+                            <input type="password" class="form-control theme-input" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required>
+                        </div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-lg" style="background: rgb(239, 136, 190); color: white; border: none; transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(90deg, #2e7d32, #1a3c34)'; this.style.color='white'; this.style.transform='translateY(-2px)';" onmouseout="this.style.background='rgb(239, 136, 190)'; this.style.transform='translateY(0)';">
+                            <i class="fas fa-user-plus me-2"></i>Register Now
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center py-3 theme-card-footer">
+                <p class="mb-0 theme-text">Do you already have an account?
+                    <a href="{{ url_for('login') }}" class="fw-bold theme-link">Log in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Light Theme (Default) */
+.theme-text {
+    color: #333 !important;
+}
+
+.theme-card {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+}
+
+.theme-card-header {
+    background: linear-gradient(90deg, #2e7d32, #1a3c34);
+    color: white;
+}
+
+.theme-card-body {
+    background-color: #ffffff;
+}
+
+.theme-card-footer {
+    background-color: #f8f9fa;
+}
+
+.theme-input {
+    background-color: #ffffff !important;
+    border: 1px solid #ced4da;
+    color: #333 !important;
+}
+
+.theme-input:focus {
+    background-color: #ffffff !important;
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 0.2rem rgba(46, 125, 50, 0.25);
+    color: #333 !important;
+}
+
+.theme-input-icon {
+    background-color: #2e7d32;
+    color: white;
+    border: 1px solid #2e7d32;
+}
+
+.theme-btn-primary {
+    background: rgb(239, 136, 190);
+    color: black;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.theme-btn-primary:hover {
+    background: linear-gradient(90deg, #2e7d32, #1a3c34);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.theme-link {
+    color: rgb(239, 136, 190);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.theme-link:hover {
+    color: #2e7d32;
+    text-decoration: none;
+}
+
+.slogan {
+    background: linear-gradient(90deg, #1a3c34, rgb(209, 106, 160)) !important;
+    color: white !important;
+}
+
+/* Dark Theme */
+[data-theme="dark"] .theme-text {
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .theme-card {
+    background-color: #2d3748;
+    border: 1px solid #4a5568;
+}
+
+[data-theme="dark"] .theme-card-body {
+    background-color: #2d3748;
+}
+
+[data-theme="dark"] .theme-card-footer {
+    background-color: #1a202c;
+}
+
+[data-theme="dark"] .theme-input {
+    background-color: #4a5568 !important;
+    border: 1px solid #718096;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .theme-input::placeholder {
+    color: #a0aec0 !important;
+}
+
+[data-theme="dark"] .theme-input:focus {
+    background-color: #4a5568 !important;
+    border-color: #68d391;
+    box-shadow: 0 0 0 0.2rem rgba(104, 211, 145, 0.25);
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .theme-input-icon {
+    background-color: #68d391;
+    color: #1a202c;
+    border: 1px solid #68d391;
+}
+
+[data-theme="dark"] .theme-link:hover {
+    color: #9ae6b4;
+}
+
+/* Smooth transitions */
+.theme-card,
+.theme-card-body,
+.theme-card-footer,
+.theme-input,
+.theme-text,
+.theme-link {
+    transition: all 0.3s ease;
+}
+</style>
+{% endblock %}

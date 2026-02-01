@@ -1,0 +1,777 @@
+{% extends "base.html" %}
+
+{% block title %}{{ track.track_name }} - {{ track.track_artist }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <!-- Ana Şarkı Detay Kartı -->
+        <div class="track-detail-container">
+            <div class="track-header">
+                <div class="track-artwork">
+                    {% if track.thumbnail_url %}
+                        <img src="{{ track.thumbnail_url }}" alt="{{ track.track_name }}" class="track-image">
+                    {% else %}
+                        <i class="fas fa-music"></i>
+                    {% endif %}
+                </div>
+                <div class="track-header-info">
+                    <div class="track-type">SONG</div>
+                    <h1 class="track-title">{{ track.track_name }}</h1>
+                    <h2 class="track-artist">{{ track.track_artist }}</h2>
+                    <div class="track-tags">
+                        <span class="track-tag primary-tag">{{ track.playlist_genre|capitalize }}</span>
+                        {% if track.playlist_subgenre %}
+                        <span class="track-tag">{{ track.playlist_subgenre|capitalize }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="{{ url_for('listen_track', track_id=track.id) }}" class="btn btn-spotify play-button">
+                    <i class="fas fa-play me-2"></i>PLAY
+                </a>
+            </div>
+
+            {% if current_user.is_authenticated %}
+            <div class="rating-section">
+                <h3 class="section-title">Rate the song</h3>
+                <form action="{{ url_for('rate_track', track_id=track.id) }}" method="post">
+                    <div class="rating-stars">
+                        <div class="star-container">
+                            <input type="radio" name="rating" id="rating5" value="5" {% if user_rating == 5 %}checked{% endif %}>
+                            <label for="rating5"><i class="fas fa-star"></i></label>
+                        </div>
+                        <div class="star-container">
+                            <input type="radio" name="rating" id="rating4" value="4" {% if user_rating == 4 %}checked{% endif %}>
+                            <label for="rating4"><i class="fas fa-star"></i></label>
+                        </div>
+                        <div class="star-container">
+                            <input type="radio" name="rating" id="rating3" value="3" {% if user_rating == 3 %}checked{% endif %}>
+                            <label for="rating3"><i class="fas fa-star"></i></label>
+                        </div>
+                        <div class="star-container">
+                            <input type="radio" name="rating" id="rating2" value="2" {% if user_rating == 2 %}checked{% endif %}>
+                            <label for="rating2"><i class="fas fa-star"></i></label>
+                        </div>
+                        <div class="star-container">
+                            <input type="radio" name="rating" id="rating1" value="1" {% if user_rating == 1 %}checked{% endif %}>
+                            <label for="rating1"><i class="fas fa-star"></i></label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-spotify">RATE</button>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="track-features-section">
+                <h3 class="section-title">Song Features</h3>
+
+                <div class="track-features">
+                    <div class="features-grid">
+                        <div class="feature-item">
+                            <div class="feature-header">
+                                <span class="feature-label">Danceability</span>
+                                <span class="feature-value">{{ track.danceability|round(2) }}</span>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-progress" style="width: {{ (track.danceability * 100)|int }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-header">
+                                <span class="feature-label">Energy</span>
+                                <span class="feature-value">{{ track.energy|round(2) }}</span>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-progress" style="width: {{ (track.energy * 100)|int }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-header">
+                                <span class="feature-label">Acoustics</span>
+                                <span class="feature-value">{{ track.acousticness|round(2) }}</span>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-progress" style="width: {{ (track.acousticness * 100)|int }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-header">
+                                <span class="feature-label">Instrumental</span>
+                                <span class="feature-value">{{ track.instrumentalness|round(2) }}</span>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-progress" style="width: {{ (track.instrumentalness * 100)|int }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-header">
+                                <span class="feature-label">Life</span>
+                                <span class="feature-value">{{ track.liveness|round(2) }}</span>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-progress" style="width: {{ (track.liveness * 100)|int }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="feature-item">
+                            <div class="feature-header">
+                                <span class="feature-label">Positive Value</span>
+                                <span class="feature-value">{{ track.valence|round(2) }}</span>
+                            </div>
+                            <div class="feature-bar">
+                                <div class="feature-progress" style="width: {{ (track.valence * 100)|int }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="track-details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Tempo</div>
+                            <div class="detail-value">{{ track.tempo|round(1) }} <span>BPM</span></div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Duration</div>
+                            <div class="detail-value">{{ track.duration_min|round(2) }} <span>dk</span></div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Popularity</div>
+                            <div class="detail-value">{{ track.track_popularity }}<span>/100</span></div>
+                        </div>
+
+                        <div class="detail-item">
+                            <div class="detail-label">Ton</div>
+                            <div class="detail-value">{{ ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][track.key] }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Benzer Şarkılar Kartı -->
+        <div class="similar-tracks-container">
+            <h3 class="section-title">Similar Songs</h3>
+
+            <div class="similar-tracks-list">
+                {% for similar in similar_tracks %}
+                <div class="similar-track-item">
+                    <div class="similar-track-artwork">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <div class="similar-track-info">
+                        <a href="{{ url_for('track_detail', track_id=similar.id) }}" class="similar-track-title">
+                            {{ similar.track_name }}
+                        </a>
+                        <div class="similar-track-artist">{{ similar.track_artist }}</div>
+                    </div>
+                    <a href="{{ url_for('listen_track', track_id=similar.id) }}" class="similar-track-play" title="Dinle">
+                        <i class="fas fa-play"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    // Rating Stars JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        const ratingInputs = document.querySelectorAll('.rating-stars input[type="radio"]');
+        const starLabels = document.querySelectorAll('.rating-stars label');
+
+        // Sayfa yüklendiğinde mevcut rating'i göster
+        function updateStarDisplay() {
+            const checkedInput = document.querySelector('.rating-stars input[type="radio"]:checked');
+            if (checkedInput) {
+                const rating = parseInt(checkedInput.value);
+                updateStars(rating);
+            }
+        }
+
+        // Yıldızları güncelle
+        function updateStars(rating) {
+            starLabels.forEach((label, index) => {
+                const starValue = parseInt(label.getAttribute('for').replace('rating', ''));
+                if (starValue <= rating) {
+                    label.style.color = '#ffd700';
+                } else {
+                    label.style.color = '#555';
+                }
+            });
+        }
+
+        // Radio button değişikliklerini dinle
+        ratingInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                const rating = parseInt(this.value);
+                updateStars(rating);
+            });
+        });
+
+        // Hover efekti
+        const starContainers = document.querySelectorAll('.star-container');
+        starContainers.forEach((container, index) => {
+            const input = container.querySelector('input');
+            const rating = parseInt(input.value);
+
+            container.addEventListener('mouseenter', function() {
+                updateStars(rating);
+            });
+
+            container.addEventListener('mouseleave', function() {
+                updateStarDisplay(); // Orijinal duruma dön
+            });
+        });
+
+        // Sayfa yüklendiğinde ilk durumu ayarla
+        updateStarDisplay();
+    });
+</script>
+<style>
+    :root {
+        /* Existing dark mode variables */
+        --spotify-black: #121212;
+        --spotify-dark-gray: #181818;
+        --spotify-gray: #282828;
+        --spotify-light-gray: #282828;
+        --spotify-green: #EF88BE;
+        --spotify-green-hover: #EF88BE;
+        --spotify-white: #ffffff;
+        --spotify-purple: #6c4de6;
+        --spotify-blue: #4687d6;
+        --spotify-orange: #ff9d00;
+        --spotify-text-muted: #b3b3b3;
+        --spotify-lighter-gray: #404040;
+
+        /* Light theme variables */
+        --bg-body-light: #ffffff;
+        --text-primary-light: #121212;
+        --bg-card-light: #f8f9fa;
+        --text-muted-light: #6c757d;
+        --bg-secondary-light: #e9ecef;
+        --border-light: rgba(0, 0, 0, 0.1);
+    }
+
+    /* Track Detail Stylings */
+    .track-detail-container, .similar-tracks-container {
+        background-color: var(--spotify-dark-gray);
+        border-radius: 8px;
+        padding: 30px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Light mode containers */
+    [data-theme="light"] .track-detail-container,
+    [data-theme="light"] .similar-tracks-container {
+        background-color: var(--bg-card-light);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .track-header {
+        display: flex;
+        margin-bottom: 30px;
+    }
+
+    .track-artwork {
+        width: 180px;
+        height: 180px;
+        background: linear-gradient(135deg, #404040 0%, #282828 100%);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        margin-right: 24px;
+        flex-shrink: 0;
+    }
+
+    /* Light mode artwork */
+    [data-theme="light"] .track-artwork {
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .track-artwork i {
+        font-size: 64px;
+        color: var(--spotify-green);
+        opacity: 0.8;
+    }
+
+    .track-header-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    .track-type {
+        font-size: 12px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--spotify-text-muted);
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+
+    /* Light mode track type */
+    [data-theme="light"] .track-type {
+        color: var(--text-muted-light);
+    }
+
+    .track-title {
+        font-size: 40px;
+        font-weight: 900;
+        color: white;
+        margin-bottom: 8px;
+        line-height: 1.1;
+    }
+
+    /* Light mode track title */
+    [data-theme="light"] .track-title {
+        color: var(--text-primary-light);
+    }
+
+    .track-artist {
+        font-size: 24px;
+        color: var(--spotify-text-muted);
+        margin-bottom: 16px;
+        font-weight: 500;
+    }
+
+    /* Light mode track artist */
+    [data-theme="light"] .track-artist {
+        color: var(--text-muted-light);
+    }
+
+    .track-tags {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .track-tag {
+        background-color: var(--spotify-light-gray);
+        color: var(--spotify-text-muted);
+        font-size: 12px;
+        padding: 4px 12px;
+        border-radius: 16px;
+        font-weight: 600;
+    }
+
+    /* Light mode track tag */
+    [data-theme="light"] .track-tag {
+        background-color: var(--bg-secondary-light);
+        color: var(--text-muted-light);
+    }
+
+    .primary-tag {
+        background-color: var(--spotify-lighter-gray);
+        color: white;
+    }
+
+    /* Light mode primary tag */
+    [data-theme="light"] .primary-tag {
+        background-color: var(--bg-secondary-light);
+        color: var(--text-primary-light);
+    }
+
+    .action-buttons {
+        display: flex;
+        margin-bottom: 40px;
+    }
+
+    .play-button {
+        padding: 12px 32px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        background-color: var(--spotify-green);
+        color: var(--spotify-black);
+    }
+
+    /* Light mode play button */
+    [data-theme="light"] .play-button {
+        background-color: var(--spotify-green);
+        color: var(--spotify-black);
+    }
+
+    .play-button:hover {
+        background-color: #EF88BE;
+    }
+
+    .section-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--spotify-light-gray);
+        padding-bottom: 12px;
+    }
+
+    /* Light mode section title */
+    [data-theme="light"] .section-title {
+        color: var(--text-primary-light);
+        border-bottom: 1px solid var(--border-light);
+    }
+
+    /* Rating Stars */
+    .rating-section {
+        margin-bottom: 40px;
+    }
+
+    .rating-stars {
+        display: flex;
+        flex-direction: row-reverse;
+        gap: 10px;
+        margin-bottom: 15px;
+        justify-content: center;
+    }
+
+    .star-container {
+        position: relative;
+    }
+
+    .rating-stars input {
+        display: none;
+    }
+
+    .rating-stars label {
+        font-size: 28px;
+        color: #555;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+
+    /* Light mode stars */
+    [data-theme="light"] .rating-stars label {
+        color: #6c757d;
+    }
+
+    /* Selected star coloring */
+    .rating-stars input[value="1"]:checked + label {
+        color: #ffd700;
+    }
+
+    .rating-stars input[value="2"]:checked + label,
+    .rating-stars input[value="2"]:checked ~ .star-container:nth-child(5) label {
+        color: #ffd700;
+    }
+
+    .rating-stars input[value="3"]:checked + label,
+    .rating-stars input[value="3"]:checked ~ .star-container:nth-child(5) label,
+    .rating-stars input[value="3"]:checked ~ .star-container:nth-child(4) label {
+        color: #ffd700;
+    }
+
+    .rating-stars input[value="4"]:checked + label,
+    .rating-stars input[value="4"]:checked ~ .star-container:nth-child(5) label,
+    .rating-stars input[value="4"]:checked ~ .star-container:nth-child(4) label,
+    .rating-stars input[value="4"]:checked ~ .star-container:nth-child(3) label {
+        color: #ffd700;
+    }
+
+    .rating-stars input[value="5"]:checked + label,
+    .rating-stars input[value="5"]:checked ~ .star-container label {
+        color: #ffd700;
+    }
+
+    /* Hover effect */
+    .rating-stars .star-container:hover label,
+    .rating-stars .star-container:hover ~ .star-container label {
+        color: #ffd700;
+    }
+
+    .rating-section form {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* Feature bars */
+    .track-features {
+        margin-bottom: 10px;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .feature-item {
+        margin-bottom: 15px;
+    }
+
+    .feature-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+    }
+
+    .feature-label {
+        font-size: 14px;
+        color: var(--spotify-text-muted);
+        font-weight: 500;
+    }
+
+    /* Light mode feature label */
+    [data-theme="light"] .feature-label {
+        color: var(--text-muted-light);
+    }
+
+    .feature-value {
+        font-size: 14px;
+        color: white;
+        font-weight: 600;
+    }
+
+    /* Light mode feature value */
+    [data-theme="light"] .feature-value {
+        color: var(--text-primary-light);
+    }
+
+    .feature-bar {
+        height: 4px;
+        background-color: var(--spotify-light-gray);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    /* Light mode feature bar */
+    [data-theme="light"] .feature-bar {
+        background-color: var(--bg-secondary-light);
+    }
+
+    .feature-progress {
+        height: 100%;
+        background-color: var(--spotify-green);
+        border-radius: 2px;
+    }
+
+    /* Track Details */
+    .track-details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .detail-item {
+        background-color: var(--spotify-light-gray);
+        padding: 15px;
+        border-radius: 4px;
+    }
+
+    /* Light mode detail item */
+    [data-theme="light"] .detail-item {
+        background-color: var(--bg-secondary-light);
+    }
+
+    .detail-label {
+        font-size: 12px;
+        color: var(--spotify-text-muted);
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+    }
+
+    /* Light mode detail label */
+    [data-theme="light"] .detail-label {
+        color: var(--text-muted-light);
+    }
+
+    .detail-value {
+        font-size: 20px;
+        color: white;
+        font-weight: 700;
+    }
+
+    /* Light mode detail value */
+    [data-theme="light"] .detail-value {
+        color: var(--text-primary-light);
+    }
+
+    .detail-value span {
+        font-size: 14px;
+        color: var(--spotify-text-muted);
+        font-weight: 600;
+        margin-left: 4px;
+    }
+
+    /* Light mode detail value span */
+    [data-theme="light"] .detail-value span {
+        color: var(--text-muted-light);
+    }
+
+    /* Similar Tracks */
+    .similar-tracks-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .similar-track-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        border-radius: 4px;
+        transition: background-color 0.2s ease;
+    }
+
+    .similar-track-item:hover {
+        background-color: var(--spotify-light-gray);
+    }
+
+    /* Light mode similar track item hover */
+    [data-theme="light"] .similar-track-item:hover {
+        background-color: var(--bg-secondary-light);
+    }
+
+    .similar-track-artwork {
+        width: 40px;
+        height: 40px;
+        background-color: var(--spotify-light-gray);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+
+    /* Light mode similar track artwork */
+    [data-theme="light"] .similar-track-artwork {
+        background-color: var(--bg-secondary-light);
+    }
+
+    .similar-track-artwork i {
+        font-size: 16px;
+        color: var(--spotify-text-muted);
+    }
+
+    /* Light mode similar track artwork icon */
+    [data-theme="light"] .similar-track-artwork i {
+        color: var(--text-muted-light);
+    }
+
+    .similar-track-info {
+        flex: 1;
+        overflow: hidden;
+    }
+
+    .similar-track-title {
+        color: white;
+        font-weight: 500;
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+    }
+
+    /* Light mode similar track title */
+    [data-theme="light"] .similar-track-title {
+        color: var(--text-primary-light);
+    }
+
+    .similar-track-title:hover {
+        text-decoration: underline;
+        color: white;
+    }
+
+    /* Light mode similar track title hover */
+    [data-theme="light"] .similar-track-title:hover {
+        color: var(--text-primary-light);
+    }
+
+    .similar-track-artist {
+        color: var(--spotify-text-muted);
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Light mode similar track artist */
+    [data-theme="light"] .similar-track-artist {
+        color: var(--text-muted-light);
+    }
+
+    .similar-track-play {
+        width: 32px;
+        height: 32px;
+        background-color: var(--spotify-light-gray);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--spotify-text-muted);
+        margin-left: 10px;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    /* Light mode similar track play */
+    [data-theme="light"] .similar-track-play {
+        background-color: var(--bg-secondary-light);
+        color: var(--text-muted-light);
+    }
+
+    .similar-track-play:hover {
+        background-color: var(--spotify-green);
+        color: black;
+        transform: scale(1.1);
+    }
+
+    /* Track Image */
+    .track-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .track-header {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .track-artwork {
+            margin-right: 0;
+            margin-bottom: 20px;
+        }
+
+        .track-tags {
+            justify-content: center;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .track-details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
