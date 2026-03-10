@@ -1,4 +1,7 @@
 # AI Music Recommender
+![mainpage_dark](https://github.com/user-attachments/assets/32dafbf6-f7e6-4479-a237-d91293b72d96)
+
+
 
 ## About
 
@@ -11,14 +14,32 @@ This project was developed as a **Senior Capstone / Graduation Project** by a te
 ## Key Features
 
 - **User accounts** — Register, login, and manage a personal profile.
+![profile_page](https://github.com/user-attachments/assets/b893bc69-46b2-441b-847e-03e06eefae46)
+
+
 - **Music catalog** — Browse and search tracks from a Spotify-style dataset (genre, artist, track name).
+![song_detail_page](https://github.com/user-attachments/assets/61187909-63f9-468a-aec7-e1e2744ee339)
+
+
 - **AI-powered recommendations** — Get song suggestions using:
+![personalized_suggestions_page](https://github.com/user-attachments/assets/d7025b42-258b-4cb3-a3ad-67b428621eda)
+
+
   - **Track-based similarity** (cosine similarity on audio features).
   - **User-based recommendations** (personalized suggestions from your ratings and history).
 - **Ratings & listening history** — Rate tracks (1–5) and keep a history of what you’ve listened to for better recommendations.
 - **Listen on YouTube** — Play recommended tracks via embedded YouTube search.
 - **Chatbot** — Interactive assistant (e.g. mood-based or FAQ) powered by NLP (Hugging Face Transformers).
+![chatbot_and_its_responses](https://github.com/user-attachments/assets/8fcf72ec-b80f-449d-a4d3-d4f31d70a102)
+
+
 - **Responsive UI** — Bootstrap-based interface with light/dark theme support.
+
+#mainpage-light
+![mainpage_light](https://github.com/user-attachments/assets/a82c2b3f-592e-4345-afa4-c5a17ffa5728)
+
+#mainpage-dark
+![mainpage_dark](https://github.com/user-attachments/assets/32dafbf6-f7e6-4479-a237-d91293b72d96)
 
 ---
 
